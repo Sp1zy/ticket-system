@@ -1,5 +1,11 @@
+# Visual Studio temporary cache files
+.vs/
+*.slnx.FileContentIndex
+
+# Build outputs
 bin/
 obj/
+
+# Node dependencies
 node_modules/
-.env
-appsettings.Development.json
+dist/

@@ -1,16 +1,45 @@
-# React + Vite
+# 🎫 Helpdesk Ticket System
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+A full-stack helpdesk ticket management application built with **ASP.NET Core (C#)** and **React**.
 
-Currently, two official plugins are available:
+---
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+## 🛠️ Tech Stack
 
-## React Compiler
+* **Backend:** C#, ASP.NET Core Web API, Entity Framework Core, SQL Server / SQLite
+* **Authentication:** JWT (JSON Web Tokens), ASP.NET Core Identity / Hashed Passwords
+* **Frontend:** React (Vite), JavaScript, Fetch API
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+---
 
-## Expanding the ESLint configuration
+## 🚀 Features
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+* **Authentication:** User login & token-based session management.
+* **Ticket Management:** View existing support tickets with priority and status tags.
+* **Ticket Creation:** Submit new helpdesk tickets with automated backend persistence.
+* **Protected Routes:** Token-based authentication layer protecting backend endpoints.
+
+---
+
+## ⚙️ Getting Started
+
+### Prerequisites
+* [.NET 8.0 SDK / .NET 10.0 SDK](https://dotnet.microsoft.com/download)
+* [Node.js (v18+)](https://nodejs.org/)
+
+---
+
+### 1. Backend Setup
+
+```bash
+# Navigate to the backend directory
+cd backend
+
+# Restore dependencies
+dotnet restore
+
+# Apply database migrations
+dotnet ef database update
+
+# Run the backend API server (runs on http://localhost:5123)
+dotnet run

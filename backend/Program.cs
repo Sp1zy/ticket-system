@@ -1,49 +1,49 @@
 using System.Text;
 using backend.Data;
-using backend.Models;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
 
 var builder = WebApplication.CreateBuilder(args);
 
+// 1. SERVICES REGISTRATION (Must be BEFORE builder.Build())
 builder.Services.AddControllers();
-builder.Services.AddEndpointsApiExplorer();
 
-// Database
+// Database Context
 builder.Services.AddDbContext<AppDbContext>(options =>
     options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection")));
 
-// JWT Authentication
+// CORS Configuration
+builder.Services.AddCors(options =>
+{
+    options.AddPolicy("AllowReact", policy =>
+    {
+        policy.WithOrigins("http://localhost:5173", "http://localhost:3000")
+              .AllowAnyHeader()
+              .AllowAnyMethod();
+    });
+});
+
+// JWT Authentication Configuration
+var jwtKey = builder.Configuration["Jwt:Key"] ?? "SUPER_SECRET_KEY_THAT_IS_LONG_ENOUGH_FOR_HS256!";
 builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
     .AddJwtBearer(options =>
     {
         options.TokenValidationParameters = new TokenValidationParameters
         {
             ValidateIssuerSigningKey = true,
-            IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(builder.Configuration["Jwt:Key"]!)),
-            ValidateIssuer = true,
-            ValidIssuer = builder.Configuration["Jwt:Issuer"],
-            ValidateAudience = true,
-            ValidAudience = builder.Configuration["Jwt:Audience"]
+            IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(jwtKey)),
+            ValidateIssuer = false,
+            ValidateAudience = false
         };
     });
 
-var app = builder.Build();
+var app = builder.Build(); // <--- READ-ONLY CUTOFF POINT
 
-// Seed Roles on Startup
-using (var scope = app.Services.CreateScope())
-{
-    var context = scope.ServiceProvider.GetRequiredService<AppDbContext>();
-    if (!context.Roles.Any())
-    {
-        context.Roles.AddRange(
-            new Role { Name = "Admin" },
-            new Role { Name = "User" }
-        );
-        context.SaveChanges();
-    }
-}
+// 2. MIDDLEWARE PIPELINE (Must be AFTER builder.Build())
+app.UseHttpsRedirection();
+
+app.UseCors("AllowReact");
 
 app.UseAuthentication();
 app.UseAuthorization();
@@ -51,4 +51,3 @@ app.UseAuthorization();
 app.MapControllers();
 
 app.Run();
-
