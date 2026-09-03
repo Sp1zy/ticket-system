@@ -42,3 +42,12 @@ export const createTicket = async (ticketData) => {
     });
     return handleResponse(response);
 };
+
+export const updateTicket = async (id, updatedData) => {
+  const response = await fetch(`${API_BASE_URL}/tickets/${id}`, {
+    method: 'PUT',
+    headers: getAuthHeaders(),
+    body: JSON.stringify(updatedData),
+  });
+  return handleResponse(response);
+};

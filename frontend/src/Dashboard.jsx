@@ -1,14 +1,32 @@
 import React, { useEffect, useState } from 'react';
-import { fetchTickets } from './api';
+import { fetchTickets, updateTicket } from './api';
 
 export default function Dashboard() {
   const [tickets, setTickets] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
+  const [userRole, setUserRole] = useState('User');
+useEffect(() => {
+  const token = localStorage.getItem('token');
+  if (token) {
+    try {
+      const payload = JSON.parse(atob(token.split('.')[1]));
+      const rawRole = 
+        payload.role || 
+        payload['http://schemas.microsoft.com/ws/2008/06/identity/claims/role'] || 
+        payload.RoleId || 
+        payload.roleId || 
+        'User';
+        
+      const role = (rawRole === 1 || rawRole === '1' || rawRole.toString().toLowerCase() === 'admin') 
+        ? 'Admin' 
+        : 'User';
 
-  useEffect(() => {
-    loadTickets();
-  }, []);
+      setUserRole(role);
+    } catch {}
+  }
+  loadTickets();
+}, []);
 
   const loadTickets = async () => {
     try {
@@ -16,46 +34,57 @@ export default function Dashboard() {
       const data = await fetchTickets();
       setTickets(data);
     } catch (err) {
-      setError('Could not load tickets. Please check your backend connection.');
+      setError('Could not load tickets. Please check backend connection.');
     } finally {
       setLoading(false);
+    }
+  };
+
+  const handleStatusChange = async (ticket, newStatus) => {
+    try {
+      await updateTicket(ticket.id, { ...ticket, status: newStatus });
+      setTickets(tickets.map(t => t.id === ticket.id ? { ...t, status: newStatus } : t));
+    } catch (err) {
+      alert('Failed to update status');
     }
   };
 
   const getPriorityBadge = (priority) => {
     switch (priority?.toLowerCase()) {
       case 'high':
-        return { bg: 'rgba(239, 68, 68, 0.15)', text: '#f87171', border: '#ef4444' };
+        return { bg: '#fef2f2', text: '#991b1b', border: '#fecaca' };
       case 'medium':
-        return { bg: 'rgba(245, 158, 11, 0.15)', text: '#fbbf24', border: '#f59e0b' };
+        return { bg: '#fffbeb', text: '#92400e', border: '#fef3c7' };
       default:
-        return { bg: 'rgba(16, 185, 129, 0.15)', text: '#34d399', border: '#10b981' };
+        return { bg: '#f0fdf4', text: '#166534', border: '#bbf7d0' };
     }
   };
 
   return (
-    <div style={{ maxWidth: '900px', margin: '40px auto', padding: '0 24px' }}>
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '28px' }}>
-        <div>
-          <h2 style={{ fontSize: '24px', fontWeight: '700', color: '#f8fafc' }}> Support Tickets</h2>
-          <p style={{ color: '#94a3b8', fontSize: '14px', marginTop: '4px' }}>
-            Manage and track all submitted technical requests
-          </p>
-        </div>
+    <div style={{ maxWidth: '850px', margin: '40px auto', padding: '0 24px' }}>
+      <div style={{ marginBottom: '24px' }}>
+        <h2 style={{ fontSize: '22px', fontWeight: '700', color: '#0f172a', margin: '0 0 4px 0' }}>
+          Support Tickets {userRole === 'Admin' ? '(Admin View - All Tickets)' : ''}
+        </h2>
+        <p style={{ color: '#64748b', fontSize: '14px', margin: 0 }}>
+          {userRole === 'Admin' 
+            ? 'Administrative panel to manage system-wide requests and update status' 
+            : 'Manage and track your submitted technical requests'}
+        </p>
       </div>
 
-      {loading && <p style={{ color: '#94a3b8' }}>Loading tickets...</p>}
-      {error && <p style={{ color: '#ef4444' }}>{error}</p>}
+      {loading && <p style={{ color: '#64748b' }}>Loading tickets...</p>}
+      {error && <p style={{ color: '#dc2626' }}>{error}</p>}
 
       {!loading && !error && tickets.length === 0 && (
         <div style={{
-          backgroundColor: '#1e293b',
-          border: '1px dashed #334155',
+          backgroundColor: '#ffffff',
+          border: '1px dashed #cbd5e1',
           borderRadius: '12px',
           padding: '40px',
           textAlign: 'center'
         }}>
-          <p style={{ color: '#94a3b8' }}>No tickets found. Click "+ New Ticket" above to submit one!</p>
+          <p style={{ color: '#64748b', margin: 0 }}>No tickets found.</p>
         </div>
       )}
 
@@ -66,20 +95,22 @@ export default function Dashboard() {
             <div 
               key={ticket.id} 
               style={{ 
-                backgroundColor: '#1e293b', 
-                border: '1px solid #334155', 
-                padding: '20px', 
+                backgroundColor: '#ffffff', 
+                border: '1px solid #e2e8f0', 
+                padding: '20px 24px', 
                 borderRadius: '12px',
-                boxShadow: '0 2px 4px rgba(0,0,0,0.2)'
+                boxShadow: '0 1px 3px 0 rgba(0, 0, 0, 0.05)'
               }}
             >
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '10px' }}>
-                <h3 style={{ margin: 0, fontSize: '18px', color: '#f8fafc' }}>{ticket.title}</h3>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '8px' }}>
+                <h3 style={{ margin: 0, fontSize: '17px', fontWeight: '600', color: '#0f172a' }}>
+                  {ticket.title}
+                </h3>
                 <span style={{ 
                   fontSize: '12px', 
-                  fontWeight: '700', 
+                  fontWeight: '600', 
                   padding: '4px 10px', 
-                  borderRadius: '20px',
+                  borderRadius: '12px',
                   backgroundColor: badge.bg,
                   color: badge.text,
                   border: `1px solid ${badge.border}`
@@ -87,11 +118,27 @@ export default function Dashboard() {
                   {ticket.priority || 'Normal'}
                 </span>
               </div>
-              <p style={{ color: '#cbd5e1', fontSize: '14px', lineHeight: '1.5', marginBottom: '16px' }}>
+              <p style={{ color: '#475569', fontSize: '14px', lineHeight: '1.5', margin: '0 0 16px 0' }}>
                 {ticket.description}
               </p>
-              <div style={{ display: 'flex', gap: '12px', fontSize: '12px', color: '#94a3b8' }}>
-                <span>Status: <strong style={{ color: '#38bdf8' }}>{ticket.status || 'Open'}</strong></span>
+              
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontSize: '13px', color: '#64748b' }}>
+                <div>
+                  Status: {' '}
+                  {userRole === 'Admin' ? (
+                    <select 
+                      value={ticket.status || 'Open'} 
+                      onChange={(e) => handleStatusChange(ticket, e.target.value)}
+                      style={{ width: 'auto', padding: '4px 8px', fontSize: '12px', display: 'inline-block' }}
+                    >
+                      <option value="Open">Open</option>
+                      <option value="In Progress">In Progress</option>
+                      <option value="Closed">Closed</option>
+                    </select>
+                  ) : (
+                    <strong style={{ color: '#2563eb', fontWeight: '600' }}>{ticket.status || 'Open'}</strong>
+                  )}
+                </div>
               </div>
             </div>
           );

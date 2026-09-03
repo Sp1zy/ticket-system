@@ -30,7 +30,10 @@ public class AuthController : ControllerBase
         if (await _context.Users.AnyAsync(u => u.Email == request.Email))
             return BadRequest("Email already registered.");
 
-        var role = await _context.Roles.FirstOrDefaultAsync(r => r.Name.ToLower() == request.Role.ToLower());
+        // Fallback to "User" if no role name is passed in JSON
+        string roleName = string.IsNullOrEmpty(request.Role) ? "User" : request.Role;
+
+        var role = await _context.Roles.FirstOrDefaultAsync(r => r.Name.ToLower() == roleName.ToLower());
         if (role == null)
             return BadRequest("Invalid role. Use 'Admin' or 'User'.");
 
@@ -66,7 +69,8 @@ public class AuthController : ControllerBase
         {
             new Claim(ClaimTypes.NameIdentifier, user.Id.ToString()),
             new Claim(ClaimTypes.Email, user.Email),
-            new Claim(ClaimTypes.Role, user.Role?.Name ?? "User")
+            new Claim(ClaimTypes.Role, user.Role?.Name ?? "User"),
+            new Claim("role", user.Role?.Name ?? "User") // Added for direct frontend payload matching
         };
 
         var key = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(_config["Jwt:Key"]!));

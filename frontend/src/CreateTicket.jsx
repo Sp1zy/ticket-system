@@ -29,16 +29,17 @@ export default function CreateTicket({ onBack, onTicketCreated }) {
   };
 
   return (
-    <div style={{ maxWidth: '650px', margin: '40px auto', padding: '0 24px' }}>
+    <div style={{ maxWidth: '600px', margin: '40px auto', padding: '0 24px' }}>
       <button 
         onClick={onBack}
         style={{ 
           backgroundColor: 'transparent', 
           border: 'none', 
-          color: '#94a3b8', 
+          color: '#2563eb', 
           padding: '0', 
           marginBottom: '20px',
           fontSize: '14px',
+          fontWeight: '600',
           cursor: 'pointer'
         }}
       >
@@ -46,23 +47,24 @@ export default function CreateTicket({ onBack, onTicketCreated }) {
       </button>
 
       <div style={{ 
-        backgroundColor: '#1e293b', 
-        border: '1px solid #334155', 
+        backgroundColor: '#ffffff', 
+        border: '1px solid #e2e8f0', 
         padding: '32px', 
-        borderRadius: '12px' 
+        borderRadius: '12px',
+        boxShadow: '0 1px 3px 0 rgba(0, 0, 0, 0.05)'
       }}>
-        <h2 style={{ fontSize: '22px', fontWeight: '700', marginBottom: '8px', color: '#f8fafc' }}>
+        <h2 style={{ fontSize: '20px', fontWeight: '700', marginBottom: '6px', color: '#0f172a' }}>
           Create New Support Ticket
         </h2>
-        <p style={{ color: '#94a3b8', fontSize: '14px', marginBottom: '24px' }}>
+        <p style={{ color: '#64748b', fontSize: '14px', marginBottom: '24px' }}>
           Fill out the details below to submit your issue to IT support.
         </p>
 
         {error && (
           <div style={{ 
-            backgroundColor: 'rgba(239, 68, 68, 0.1)', 
-            border: '1px solid #ef4444', 
-            color: '#f87171', 
+            backgroundColor: '#fef2f2', 
+            border: '1px solid #fecaca', 
+            color: '#dc2626', 
             padding: '10px 14px', 
             borderRadius: '8px', 
             marginBottom: '20px',
@@ -72,9 +74,9 @@ export default function CreateTicket({ onBack, onTicketCreated }) {
           </div>
         )}
 
-        <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
+        <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '18px' }}>
           <div>
-            <label style={{ display: 'block', fontSize: '14px', fontWeight: '600', marginBottom: '8px', color: '#cbd5e1' }}>
+            <label style={{ display: 'block', fontSize: '13px', fontWeight: '600', marginBottom: '6px', color: '#334155' }}>
               Issue Title
             </label>
             <input 
@@ -87,20 +89,20 @@ export default function CreateTicket({ onBack, onTicketCreated }) {
           </div>
 
           <div>
-            <label style={{ display: 'block', fontSize: '14px', fontWeight: '600', marginBottom: '8px', color: '#cbd5e1' }}>
+            <label style={{ display: 'block', fontSize: '13px', fontWeight: '600', marginBottom: '6px', color: '#334155' }}>
               Description
             </label>
             <textarea 
               value={description} 
               onChange={(e) => setDescription(e.target.value)}
               placeholder="Provide specific details about what went wrong..."
-              rows={5}
+              rows={4}
               required
             />
           </div>
 
           <div>
-            <label style={{ display: 'block', fontSize: '14px', fontWeight: '600', marginBottom: '8px', color: '#cbd5e1' }}>
+            <label style={{ display: 'block', fontSize: '13px', fontWeight: '600', marginBottom: '6px', color: '#334155' }}>
               Priority Level
             </label>
             <select value={priority} onChange={(e) => setPriority(e.target.value)}>
@@ -114,12 +116,12 @@ export default function CreateTicket({ onBack, onTicketCreated }) {
             type="submit" 
             disabled={loading}
             style={{ 
-              backgroundColor: '#3b82f6', 
+              backgroundColor: '#2563eb', 
               color: '#ffffff', 
               border: 'none', 
               padding: '12px', 
-              fontSize: '15px', 
-              marginTop: '10px'
+              fontSize: '14px', 
+              marginTop: '8px'
             }}
           >
             {loading ? 'Submitting...' : 'Submit Ticket'}
